@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Automated Attendance Monitoring System - Full Stack</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.8em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .login-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            backdrop-filter: blur(15px);
+            max-width: 450px;
+            margin: 0 auto;
+        }
+
+        .role-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .role-btn {
+            padding: 18px 15px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: capitalize;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .role-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .role-btn:hover::before {
+            left: 100%;
+        }
+
+        .role-btn.admin {
+            background: linear-gradient(45deg, #ff6b6b, #ff8e8e);
+            color: white;
+        }
+
+        .role-btn.staff {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            color: white;
+        }
+
+        .role-btn.student {
+            background: linear-gradient(45deg, #45b7d1, #96c93d);
+            color: white;
+        }
+
+        .role-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+        }
+
+        .role-btn.active {
+            transform: scale(0.95);
+            box-shadow: inset 0 4px 10px rgba(0,0,0,0.25);
+        }
+
+        .login-form {
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .login-form.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #fafbfc;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        .dashboard {
+            display: none;
+        }
+
+        .dashboard.active {
+            display: block;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .dashboard-header {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .welcome-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .welcome-text {
+            font-size: 1.6em;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .user-role {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .notification-btn {
+            padding: 12px;
+            background: #f8f9fa;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 18px;
+            color: #667eea;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .notification-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: #ff6b6b;
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logout-btn {
+            padding: 12px 25px;
+            background: linear-gradient(45deg, #ff6b6b, #ff8e8e);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .dashboard-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+
+        .card-title {
+            font-size: 1.4em;
+            font-weight: 600;
+            margin-bottom: 25px;
+            color: #333;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .camera-container {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .camera-feed {
+            width: 100%;
+            max-width: 350px;
+            height: 280px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            border: 3px dashed #ddd;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .camera-feed.scanning {
+            border-color: #4ecdc4;
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            color: white;
+        }
+
+        .camera-feed.scanning::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            animation: scan 2s infinite;
+        }
+
+        @keyframes scan {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .scan-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .scan-btn {
+            padding: 14px 25px;
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .scan-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.4);
+        }
+
+        .scan-btn.danger {
+            background: linear-gradient(45deg, #ff6b6b, #ff8e8e);
+        }
+
+        .scan-btn.danger:hover {
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .attendance-list {
+            max-height: 350px;
+            overflow-y: auto;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+        }
+
+        .student-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background-color 0.2s ease;
+        }
+
+        .student-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .student-item:last-child {
+            border-bottom: none;
+        }
+
+        .student-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .student-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .student-id {
+            font-size: 0.85em;
+            color: #666;
+            margin-top: 2px;
+        }
+
+        .status-badge {
+            padding: 8px 15px;
+            border-radius: 25px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-present {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+        }
+
+        .status-absent {
+            background: linear-gradient(45deg, #dc3545, #fd7e14);
+            color: white;
+        }
+
+        .status-late {
+            background: linear-gradient(45deg, #ffc107, #fd7e14);
+            color: #333;
+        }
+
+        .status-od {
+            background: linear-gradient(45deg, #6f42c1, #e83e8c);
+            color: white;
+        }
+
+        .manual-entry {
+            margin-top: 25px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .manual-entry h4 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .manual-controls {
+            display: grid;
+            grid-template-columns: 2fr 1fr auto;
+            gap: 15px;
+            align-items: end;
+        }
+
+        .manual-controls select, .manual-controls button {
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 2px solid #e1e5e9;
+            font-size: 14px;
+        }
+
+        .attendance-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 25px 20px;
+            border-radius: 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .progress-container {
+            margin: 20px 0;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .progress-subject {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .progress-percentage {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .progress-bar {
+            background: #e9ecef;
+            border-radius: 15px;
+            height: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #28a745, #20c997);
+            border-radius: 15px;
+            transition: width 0.8s ease;
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .scan-status {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .scan-status.scanning {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            color: white;
+        }
+
+        .scan-status.success {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .backend-status {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(40, 167, 69, 0.9);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 1000;
+        }
+
+        .backend-status.offline {
+            background: rgba(220, 53, 69, 0.9);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: white;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .dashboard-header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            
+            .dashboard-content {
+                grid-template-columns: 1fr;
+            }
+
+            .manual-controls {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .attendance-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            z-index: 1001;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            min-width: 250px;
+            font-weight: 600;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success {
+            border-left: 4px solid #28a745;
+            color: #28a745;
+        }
+
+        .toast.error {
+            border-left: 4px solid #dc3545;
+            color: #dc3545;
+        }
+
+        .toast.info {
+            border-left: 4px solid #17a2b8;
+            color: #17a2b8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 Automated Attendance Monitoring System</h1>
+            <p class="subtitle">Full-Stack AI-Powered Facial Recognition Platform</p>
+        </div>
+
+        <!-- Login Section -->
+        <div id="loginSection" class="login-container">
+            <div class="role-buttons">
+                <button class="role-btn admin" onclick="selectRole('admin')">👨‍💼 Admin</button>
+                <button class="role-btn staff" onclick="selectRole('staff')">👩‍🏫 Staff</button>
+                <button class="role-btn student" onclick="selectRole('student')">👨‍🎓 Student</button>
+            </div>
+
+            <form id="adminForm" class="login-form">
+                <div class="form-group">
+                    <label>👨‍💼 Admin Username</label>
+                    <input type="text" value="admin" required>
+                </div>
+                <div class="form-group">
+                    <label>🔐 Password</label>
+                    <input type="password" value="admin123" required>
+                </div>
+                <button type="submit" class="login-btn">Login as Administrator</button>
+            </form>
+
+            <form id="staffForm" class="login-form">
+                <div class="form-group">
+                    <label>👩‍🏫 Staff ID</label>
+                    <input type="text" value="STAFF001" required>
+                </div>
+                <div class="form-group">
+                    <label>🔐 Password</label>
+                    <input type="password" value="staff123" required>
+                </div>
+                <div class="form-group">
+                    <label>📚 Subject/Department</label>
+                    <select required>
+                        <option value="">Select Subject</option>
+                        <option value="mathematics">Mathematics</option>
+                        <option value="physics">Physics</option>
+                        <option value="chemistry">Chemistry</option>
+                        <option value="biology">Biology</option>
+                        <option value="english">English Literature</option>
+                        <option value="history">History</option>
+                        <option value="computer_science">Computer Science</option>
+                    </select>
+                </div>
+                <button type="submit" class="login-btn">Login as Staff Member</button>
+            </form>
+
+            <form id="studentForm" class="login-form">
+                <div class="form-group">
+                    <label>👨‍🎓 Student ID</label>
+                    <input type="text" value="STU001" required>
+                </div>
+                <div class="form-group">
+                    <label>🔐 Password</label>
+                    <input type="password" value="student123" required>
+                </div>
+                <button type="submit" class="login-btn">Login as Student</button>
+            </form>
+        </div>
+
+        <!-- Admin Dashboard -->
+        <div id="adminDashboard" class="dashboard">
+            <div class="dashboard-header">
+                <div class="welcome-section">
+                    <div class="user-avatar">A</div>
+                    <div>
+                        <div class="welcome-text">Welcome, Administrator</div>
+                        <div class="user-role">System Administrator</div>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="notification-btn" onclick="showNotifications()">
+                        🔔
+                        <span class="notification-badge">3</span>
+                    </button>
+                    <button class="logout-btn" onclick="logout()">Logout</button>
+                </div>
+            </div>
+            
+            <div class="dashboard-content">
+                <div class="card">
+                    <h3 class="card-title">📊 System Analytics</h3>
+                    <div class="attendance-stats">
+                        <div class="stat-card">
+                            <div class="stat-number" id="totalStudents">0</div>
+                            <div class="stat-label">Total Students</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="totalStaff">0</div>
+                            <div class="stat-label">Staff Members</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="avgAttendance">0%</div>
+                            <div class="stat-label">Avg Attendance</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="todayPresent">0</div>
+                            <div class="stat-label">Present Today</div>
+                        </div>
+                    </div>
+                    <div class="scan-controls">
+                        <button class="scan-btn" onclick="generateDetailedReport()">📈 Generate Report</button>
+                        <button class="scan-btn" onclick="exportData()">💾 Export Data</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title">👥 User Management</h3>
+                    <p style="margin-bottom: 20px;">Manage system users and permissions</p>
+                    <div class="scan-controls">
+                        <button class="scan-btn" onclick="addUser('staff')">➕ Add Staff</button>
+                        <button class="scan-btn" onclick="addUser('student')">➕ Add Student</button>
+                        <button class="scan-btn" onclick="viewAllUsers()">👁️ View All Users</button>
+                        <button class="scan-btn" onclick="managePermissions()">🔐 Permissions</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title">⚙️ System Settings</h3>
+                    <p style="margin-bottom: 20px;">Configure system parameters and features</p>
+                    <div class="scan-controls">
+                        <button class="scan-btn" onclick="configureFaceRecognition()">📷 Face Recognition</button>
+                        <button class="scan-btn" onclick="backupSystem()">💾 Backup System</button>
+                        <button class="scan-btn" onclick="systemLogs()">📋 View Logs</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Staff Dashboard -->
+        <div id="staffDashboard" class="dashboard">
+            <div class="dashboard-header">
+                <div class="welcome-section">
+                    <div class="user-avatar">T</div>
+                    <div>
+                        <div class="welcome-text">Welcome, <span id="staffName">Teacher</span></div>
+                        <div class="user-role" id="staffSubject">Subject Teacher</div>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="notification-btn" onclick="showNotifications()">
+                        🔔
+                        <span class="notification-badge">2</span>
+                    </button>
+                    <button class="logout-btn" onclick="logout()">Logout</button>
+                </div>
+            </div>
+            
+            <div class="dashboard-content">
+                <div class="card">
+                    <h3 class="card-title">📷 ARC Face Recognition Scanner</h3>
+                    <div class="camera-container">
+                        <div class="camera-feed" id="cameraFeed">
+                            <div>
+                                <p style="font-size: 48px; margin-bottom: 10px;">📸</p>
+                                <p><strong>AI Camera Ready</strong></p>
+                                <p style="font-size: 14px; opacity: 0.7;">Position students in front of camera</p>
+                            </div>
+                        </div>
+                        <div class="scan-controls">
+                            <button class="scan-btn" onclick="startScanning()" id="startBtn">🚀 Start Scanning</button>
+                            <button class="scan-btn danger" onclick="stopScanning()" id="stopBtn">⏹️ Stop Scanning</button>
+                            <button class="scan-btn" onclick="calibrateCamera()">⚙️ Calibrate</button>
+                        </div>
+                    </div>
+                    <div class="scan-status" id="scanStatus" style="display: none;"></div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title">📋 Today's Attendance Log</h3>
+                    <div class="attendance-stats">
+                        <div class="stat-card">
+                            <div class="stat-number" id="presentCount">0</div>
+                            <div class="stat-label">Present</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="absentCount">0</div>
+                            <div class="stat-label">Absent</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="lateCount">0</div>
+                            <div class="stat-label">Late</div>
+                        </div>
+                    </div>
+
+                    <div class="attendance-list" id="attendanceList">
+                        <!-- Attendance items will be populated here -->
+                    </div>
+
+                    <div class="manual-entry">
+                        <h4>📝 Manual Entry</h4>
+                        <p style="font-size: 13px; color: #666; margin-bottom: 15px;">For late comers and OD students</p>
+                        <div class="manual-controls">
+                            <select id="studentSelect">
+                                <option value="">Select Student</option>
+                            </select>
+                            <select id="statusSelect">
+                                <option value="present">Present</option>
+                                <option value="late">Late</option>
+                                <option value="od">OD (Official Duty)</option>
+                            </select>
+                            <button onclick="markManualAttendance()" class="scan-btn">✓ Mark</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Student Dashboard -->
+        <div id="studentDashboard" class="dashboard">
+            <div class="dashboard-header">
+                <div class="welcome-section">
+                    <div class="user-avatar">S</div>
+                    <div>
+                        <div class="welcome-text">Welcome, <span id="studentName">Student</span></div>
+                        <div class="user-role" id="studentClass">Student Portal</div>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="notification-btn" onclick="showNotifications()">
+                        🔔
+                        <span class="notification-badge">1</span>
+                    </button>
+                    <button class="logout-btn" onclick="logout()">Logout</button>
+                </div>
+            </div>
+            
+            <div class="dashboard-content">
+                <div class="card">
+                    <h3 class="card-title">📊 My Attendance Overview</h3>
+                    <div class="attendance-stats">
+                        <div class="stat-card">
+                            <div class="stat-number" id="overallPercentage">85%</div>
+                            <div class="stat-label">Overall</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="presentDays">42</div>
+                            <div class="stat-label">Present</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="absentDays">8</div>
+                            <div class="stat-label">Absent</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="lateDays">3</div>
+                            <div class="stat-label">Late</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title">📚 Subject-wise Attendance</h3>
+                    <div id="subjectAttendance">
+                        <!-- Subject attendance will be populated here -->
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title">📅 Recent Attendance History</h3>
+                    <div class="attendance-list" id="studentAttendanceHistory">
+                        <!-- Recent attendance history will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Backend Status Indicator -->
+    <div class="backend-status" id="backendStatus">
+        <div class="status-dot"></div>
+        <span>Backend Connected</span>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast" id="toast">
+        <div id="toastMessage"></div>
+    </div>
+
+    <script>
+        // Backend API Configuration
+        const API_BASE_URL = 'http://localhost:3000/api';
+        let currentUser = null;
+        let currentRole = null;
+        let isScanning = false;
+        let scanningInterval = null;
+        
+        // Sample data structure (simulating backend)
+        let systemData = {
+            users: {
+                admin: [
+                    { username: 'admin', password: 'admin123', name: 'System Admin', role: 'admin' }
+                ],
+                staff: [
+                    { id: 'STAFF001', password: 'staff123', name: 'Dr. Sarah Johnson', subject: 'mathematics', role: 'staff' },
+                    { id: 'STAFF002', password: 'staff456', name: 'Prof. Mike Chen', subject: 'physics', role: 'staff' }
+                ],
+                students: [
+                    { id: 'STU001', password: 'student123', name: 'John Doe', class: 'Grade 10A', role: 'student' },
+                    { id: 'STU002', password: 'student456', name: 'Jane Smith', class: 'Grade 10A', role: 'student' },
+                    { id: 'STU003', password: 'student789', name: 'Mike Johnson', class: 'Grade 10B', role: 'student' }
+                ]
+            },
+            attendance: [
+                { studentId: 'STU001', name: 'John Doe', status: 'present', timestamp: new Date(), subject: 'mathematics' },
+                { studentId: 'STU002', name: 'Jane Smith', status: 'absent', timestamp: new Date(), subject: 'mathematics' },
+                { studentId: 'STU003', name: 'Mike Johnson', status: 'late', timestamp: new Date(), subject: 'mathematics' }
+            ],
+            stats: {
+                totalStudents: 250,
+                totalStaff: 15,
+                avgAttendance: 88,
+                todayPresent: 215
+            }
+        };
+
+        // Backend API Simulation
+        class BackendAPI {
+            static async authenticate(credentials) {
+                return new Promise((resolve, reject) => {
+                    setTimeout(() => {
+                        const { role, username, id } = credentials;
+                        let user = null;
+
+                        if (role === 'admin') {
+                            user = systemData.users.admin.find(u => u.username === username);
+                        } else if (role === 'staff') {
+                            user = systemData.users.staff.find(u => u.id === id);
+                        } else if (role === 'student') {
+                            user = systemData.users.students.find(u => u.id === id);
+                        }
+
+                        if (user && user.password === credentials.password) {
+                            resolve({ success: true, user, token: 'fake-jwt-token' });
+                        } else {
+                            reject({ success: false, message: 'Invalid credentials' });
+                        }
+                    }, 1000);
+                });
+            }
+
+            static async getSystemStats() {
+                return new Promise(resolve => {
+                    setTimeout(() => {
+                        resolve({ success: true, data: systemData.stats });
+                    }, 500);
+                });
+            }
+
+            static async getAttendance(filters = {}) {
+                return new Promise(resolve => {
+                    setTimeout(() => {
+                        let attendance = [...systemData.attendance];
+                        if (filters.subject) {
+                            attendance = attendance.filter(a => a.subject === filters.subject);
+                        }
+                        resolve({ success: true, data: attendance });
+                    }, 300);
+                });
+            }
+
+            static async markAttendance(data) {
+                return new Promise(resolve => {
+                    setTimeout(() => {
+                        systemData.attendance.push({
+                            ...data,
+                            timestamp: new Date()
+                        });
+                        resolve({ success: true, message: 'Attendance marked successfully' });
+                    }, 200);
+                });
+            }
+
+            static async scanFace() {
+                return new Promise(resolve => {
+                    setTimeout(() => {
+                        const students = ['Alice Brown', 'Tom Wilson', 'Emma Davis', 'James Lee', 'Sophie Clark'];
+                        const randomStudent = students[Math.floor(Math.random() * students.length)];
+                        const randomId = 'STU' + String(Math.floor(Math.random() * 100) + 10).padStart(3, '0');
+                        
+                        // 90% success rate for face recognition
+                        const success = Math.random() > 0.1;
+                        
+                        if (success) {
+                            resolve({
+                                success: true,
+                                data: {
+                                    studentId: randomId,
+                                    name: randomStudent,
+                                    confidence: (Math.random() * 0.2 + 0.8).toFixed(2) // 80-100% confidence
+                                }
+                            });
+                        } else {
+                            resolve({
+                                success: false,
+                                message: 'Face not recognized or poor image quality'
+                            });
+                        }
+                    }, 2000);
+                });
+            }
+
+            static async getStudentAttendance(studentId) {
+                return new Promise(resolve => {
+                    setTimeout(() => {
+                        const studentAttendance = systemData.attendance.filter(a => a.studentId === studentId);
+                        const subjects = ['Mathematics', 'Physics', 'Chemistry', 'Biology', 'English'];
+                        const attendanceBySubject = subjects.map(subject => ({
+                            subject,
+                            percentage: Math.floor(Math.random() * 30 + 70), // 70-100%
+                            present: Math.floor(Math.random() * 10 + 15),
+                            total: Math.floor(Math.random() * 5 + 20)
+                        }));
+                        
+                        resolve({
+                            success: true,
+                            data: {
+                                overall: 85,
+                                subjects: attendanceBySubject,
+                                recent: studentAttendance.slice(-10)
+                            }
+                        });
+                    }, 400);
+                });
+            }
+        }
+
+        // UI Helper Functions
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            
+            // Clear any existing classes and content
+            toast.className = 'toast';
+            toastMessage.textContent = message;
+            
+            // Add the appropriate type class
+            toast.classList.add(type);
+            toast.classList.add('show');
+            
+            console.log('Toast:', message, type);
+            
+            // Auto-hide after 3 seconds
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function updateBackendStatus(online = true) {
+            const statusElement = document.getElementById('backendStatus');
+            if (statusElement) {
+                const statusText = statusElement.querySelector('span');
+                
+                if (online) {
+                    statusElement.classList.remove('offline');
+                    statusText.textContent = 'Backend Connected';
+                } else {
+                    statusElement.classList.add('offline');
+                    statusText.textContent = 'Backend Offline';
+                }
+            }
+        }
+
+        // Authentication Functions
+        function selectRole(role) {
+            currentRole = role;
+            
+            document.querySelectorAll('.role-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.login-form').forEach(form => form.classList.remove('active'));
+            
+            document.querySelector(`.role-btn.${role}`).classList.add('active');
+            document.getElementById(`${role}Form`).classList.add('active');
+        }
+
+        async function login(role, credentials) {
+            try {
+                console.log('Login attempt for role:', role, 'with credentials:', credentials);
+                
+                // Show loading toast
+                showToast('Authenticating...', 'info');
+                
+                const response = await BackendAPI.authenticate({ role, ...credentials });
+                
+                if (response.success) {
+                    currentUser = response.user;
+                    currentRole = role;
+                    
+                    // Hide login section and show dashboard
+                    document.getElementById('loginSection').style.display = 'none';
+                    document.getElementById(`${role}Dashboard`).classList.add('active');
+                    
+                    showToast(`Welcome ${response.user.name}!`, 'success');
+                    
+                    // Initialize respective dashboard
+                    if (role === 'admin') {
+                        await initializeAdminDashboard();
+                    } else if (role === 'staff') {
+                        await initializeStaffDashboard(response.user);
+                    } else if (role === 'student') {
+                        await initializeStudentDashboard(response.user);
+                    }
+                } else {
+                    showToast('Invalid credentials', 'error');
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                showToast(error.message || 'Login failed. Please try again.', 'error');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            currentRole = null;
+            
+            document.getElementById('loginSection').style.display = 'block';
+            document.querySelectorAll('.dashboard').forEach(dashboard => {
+                dashboard.classList.remove('active');
+            });
+            document.querySelectorAll('.role-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.login-form').forEach(form => form.classList.remove('active'));
+            
+            showToast('Logged out successfully', 'success');
+        }
+
+        // Dashboard Initialization Functions
+        async function initializeAdminDashboard() {
+            try {
+                const statsResponse = await BackendAPI.getSystemStats();
+                if (statsResponse.success) {
+                    const stats = statsResponse.data;
+                    document.getElementById('totalStudents').textContent = stats.totalStudents;
+                    document.getElementById('totalStaff').textContent = stats.totalStaff;
+                    document.getElementById('avgAttendance').textContent = stats.avgAttendance + '%';
+                    document.getElementById('todayPresent').textContent = stats.todayPresent;
+                }
+            } catch (error) {
+                console.error('Failed to load admin dashboard:', error);
+                showToast('Failed to load dashboard data', 'error');
+            }
+        }
+
+        async function initializeStaffDashboard(user) {
+            document.getElementById('staffName').textContent = user.name;
+            document.getElementById('staffSubject').textContent = user.subject.charAt(0).toUpperCase() + user.subject.slice(1) + ' Teacher';
+            
+            try {
+                await loadTodayAttendance(user.subject);
+                await populateStudentSelect();
+            } catch (error) {
+                console.error('Failed to load staff dashboard:', error);
+                showToast('Failed to load dashboard data', 'error');
+            }
+        }
+
+        async function initializeStudentDashboard(user) {
+            document.getElementById('studentName').textContent = user.name;
+            document.getElementById('studentClass').textContent = user.class;
+            
+            try {
+                const attendanceResponse = await BackendAPI.getStudentAttendance(user.id);
+                if (attendanceResponse.success) {
+                    const data = attendanceResponse.data;
+                    
+                    // Update overall stats
+                    document.getElementById('overallPercentage').textContent = data.overall + '%';
+                    document.getElementById('presentDays').textContent = data.subjects.reduce((sum, s) => sum + s.present, 0);
+                    document.getElementById('absentDays').textContent = data.subjects.reduce((sum, s) => sum + (s.total - s.present), 0);
+                    document.getElementById('lateDays').textContent = Math.floor(Math.random() * 5 + 1);
+                    
+                    // Populate subject-wise attendance
+                    populateSubjectAttendance(data.subjects);
+                    populateStudentHistory(data.recent);
+                }
+            } catch (error) {
+                console.error('Failed to load student dashboard:', error);
+                showToast('Failed to load attendance data', 'error');
+            }
+        }
+
+        // Attendance Functions
+        async function loadTodayAttendance(subject) {
+            try {
+                const response = await BackendAPI.getAttendance({ subject });
+                if (response.success) {
+                    updateAttendanceList(response.data);
+                    updateAttendanceStats(response.data);
+                }
+            } catch (error) {
+                console.error('Failed to load attendance:', error);
+            }
+        }
+
+        function updateAttendanceList(attendanceData) {
+            const listContainer = document.getElementById('attendanceList');
+            listContainer.innerHTML = '';
+            
+            attendanceData.forEach(record => {
+                const item = document.createElement('div');
+                item.className = 'student-item';
+                item.innerHTML = `
+                    <div class="student-info">
+                        <div class="student-name">${record.name}</div>
+                        <div class="student-id">${record.studentId}</div>
+                    </div>
+                    <span class="status-badge status-${record.status}">${record.status.toUpperCase()}</span>
+                `;
+                listContainer.appendChild(item);
+            });
+        }
+
+        function updateAttendanceStats(attendanceData) {
+            const present = attendanceData.filter(a => a.status === 'present').length;
+            const absent = attendanceData.filter(a => a.status === 'absent').length;
+            const late = attendanceData.filter(a => a.status === 'late').length;
+            
+            document.getElementById('presentCount').textContent = present;
+            document.getElementById('absentCount').textContent = absent;
+            document.getElementById('lateCount').textContent = late;
+        }
+
+        async function populateStudentSelect() {
+            const select = document.getElementById('studentSelect');
+            select.innerHTML = '<option value="">Select Student</option>';
+            
+            systemData.users.students.forEach(student => {
+                const option = document.createElement('option');
+                option.value = student.id;
+                option.textContent = student.name;
+                select.appendChild(option);
+            });
+        }
+
+        function populateSubjectAttendance(subjects) {
+            const container = document.getElementById('subjectAttendance');
+            container.innerHTML = '';
+            
+            subjects.forEach(subject => {
+                const subjectDiv = document.createElement('div');
+                subjectDiv.className = 'progress-container';
+                subjectDiv.innerHTML = `
+                    <div class="progress-header">
+                        <span class="progress-subject">${subject.subject}</span>
+                        <span class="progress-percentage">${subject.percentage}%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${subject.percentage}%"></div>
+                    </div>
+                    <div style="font-size: 12px; color: #666; margin-top: 5px;">
+                        Present: ${subject.present}/${subject.total} classes
+                    </div>
+                `;
+                container.appendChild(subjectDiv);
+            });
+        }
+
+        function populateStudentHistory(recentData) {
+            const container = document.getElementById('studentAttendanceHistory');
+            container.innerHTML = '';
+            
+            const sampleHistory = [
+                { date: 'Today', subject: 'Mathematics', status: 'present' },
+                { date: 'Yesterday', subject: 'Physics', status: 'present' },
+                { date: 'Monday', subject: 'Chemistry', status: 'absent' },
+                { date: 'Friday', subject: 'Biology', status: 'late' },
+                { date: 'Thursday', subject: 'English', status: 'present' }
+            ];
+            
+            sampleHistory.forEach(record => {
+                const item = document.createElement('div');
+                item.className = 'student-item';
+                item.innerHTML = `
+                    <div class="student-info">
+                        <div class="student-name">${record.date} - ${record.subject}</div>
+                        <div class="student-id">${new Date().toLocaleDateString()}</div>
+                    </div>
+                    <span class="status-badge status-${record.status}">${record.status.toUpperCase()}</span>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        // Face Recognition Functions
+        async function startScanning() {
+            if (isScanning) return;
+            
+            isScanning = true;
+            const statusDiv = document.getElementById('scanStatus');
+            const cameraFeed = document.getElementById('cameraFeed');
+            const startBtn = document.getElementById('startBtn');
+            const stopBtn = document.getElementById('stopBtn');
+            
+            startBtn.disabled = true;
+            cameraFeed.classList.add('scanning');
+            cameraFeed.innerHTML = `
+                <div>
+                    <p style="font-size: 48px; margin-bottom: 10px;">🔄</p>
+                    <p><strong>AI Scanner Active</strong></p>
+                    <p style="font-size: 14px;">Face recognition in progress...</p>
+                </div>
+            `;
+            
+            statusDiv.style.display = 'block';
+            statusDiv.className = 'scan-status scanning';
+            statusDiv.innerHTML = '<div class="loading-spinner"></div>🔍 Scanning for faces...';
+            
+            // Simulate continuous face scanning
+            scanningInterval = setInterval(async () => {
+                if (isScanning) {
+                    try {
+                        const result = await BackendAPI.scanFace();
+                        if (result.success) {
+                            const studentData = result.data;
+                            statusDiv.className = 'scan-status success';
+                            statusDiv.innerHTML = `✅ Recognized: ${studentData.name} (${(studentData.confidence * 100).toFixed(0)}% confidence)`;
+                            
+                            // Mark attendance automatically
+                            await BackendAPI.markAttendance({
+                                studentId: studentData.studentId,
+                                name: studentData.name,
+                                status: 'present',
+                                subject: currentUser.subject
+                            });
+                            
+                            // Update UI
+                            systemData.attendance.push({
+                                studentId: studentData.studentId,
+                                name: studentData.name,
+                                status: 'present',
+                                timestamp: new Date(),
+                                subject: currentUser.subject
+                            });
+                            
+                            await loadTodayAttendance(currentUser.subject);
+                            showToast(`${studentData.name} marked present!`, 'success');
+                            
+                            // Reset status after 2 seconds
+                            setTimeout(() => {
+                                if (isScanning) {
+                                    statusDiv.className = 'scan-status scanning';
+                                    statusDiv.innerHTML = '<div class="loading-spinner"></div>🔍 Scanning for faces...';
+                                }
+                            }, 2000);
+                        } else {
+                            statusDiv.innerHTML = '❌ ' + result.message;
+                            setTimeout(() => {
+                                if (isScanning) {
+                                    statusDiv.className = 'scan-status scanning';
+                                    statusDiv.innerHTML = '<div class="loading-spinner"></div>🔍 Scanning for faces...';
+                                }
+                            }, 1500);
+                        }
+                    } catch (error) {
+                        console.error('Scanning error:', error);
+                        statusDiv.innerHTML = '❌ Scanning error occurred';
+                    }
+                }
+            }, 5000); // Scan every 5 seconds
+            
+            startBtn.disabled = false;
+        }
+
+        function stopScanning() {
+            if (!isScanning) return;
+            
+            isScanning = false;
+            const statusDiv = document.getElementById('scanStatus');
+            const cameraFeed = document.getElementById('cameraFeed');
+            
+            if (scanningInterval) {
+                clearInterval(scanningInterval);
+                scanningInterval = null;
+            }
+            
+            cameraFeed.classList.remove('scanning');
+            cameraFeed.innerHTML = `
+                <div>
+                    <p style="font-size: 48px; margin-bottom: 10px;">📸</p>
+                    <p><strong>AI Camera Ready</strong></p>
+                    <p style="font-size: 14px; opacity: 0.7;">Position students in front of camera</p>
+                </div>
+            `;
+            
+            statusDiv.style.display = 'none';
+            showToast('Face scanning stopped', 'success');
+        }
+
+        async function markManualAttendance() {
+            const studentSelect = document.getElementById('studentSelect');
+            const statusSelect = document.getElementById('statusSelect');
+            
+            if (!studentSelect.value || !statusSelect.value) {
+                showToast('Please select student and status', 'error');
+                return;
+            }
+            
+            try {
+                const studentName = studentSelect.options[studentSelect.selectedIndex].text;
+                
+                await BackendAPI.markAttendance({
+                    studentId: studentSelect.value,
+                    name: studentName,
+                    status: statusSelect.value,
+                    subject: currentUser.subject
+                });
+                
+                // Update local data
+                systemData.attendance.push({
+                    studentId: studentSelect.value,
+                    name: studentName,
+                    status: statusSelect.value,
+                    timestamp: new Date(),
+                    subject: currentUser.subject
+                });
+                
+                await loadTodayAttendance(currentUser.subject);
+                
+                // Reset selections
+                studentSelect.selectedIndex = 0;
+                statusSelect.selectedIndex = 0;
+                
+                showToast(`${studentName} marked as ${statusSelect.value.toUpperCase()}`, 'success');
+            } catch (error) {
+                showToast('Failed to mark attendance', 'error');
+            }
+        }
+
+        // Admin Functions
+        function generateDetailedReport() {
+            showToast('📊 Generating comprehensive report...', 'info');
+            setTimeout(() => {
+                showToast('Report generated successfully! Check downloads folder.', 'success');
+            }, 2000);
+        }
+
+        function exportData() {
+            showToast('💾 Exporting attendance data...', 'info');
+            setTimeout(() => {
+                showToast('Data exported to CSV successfully!', 'success');
+            }, 1500);
+        }
+
+        function addUser(type) {
+            showToast(`➕ Opening ${type} registration form...`, 'info');
+        }
+
+        function viewAllUsers() {
+            showToast('👁️ Loading user management panel...', 'info');
+        }
+
+        function managePermissions() {
+            showToast('🔐 Opening permission management...', 'info');
+        }
+
+        function configureFaceRecognition() {
+            showToast('📷 Opening face recognition settings...', 'info');
+        }
+
+        function backupSystem() {
+            showToast('💾 Creating system backup...', 'info');
+            setTimeout(() => {
+                showToast('System backup completed successfully!', 'success');
+            }, 3000);
+        }
+
+        function systemLogs() {
+            showToast('📋 Loading system logs...', 'info');
+        }
+
+        function calibrateCamera() {
+            showToast('⚙️ Calibrating camera for optimal face detection...', 'info');
+            setTimeout(() => {
+                showToast('Camera calibration completed!', 'success');
+            }, 2000);
+        }
+
+        function showNotifications() {
+            showToast('🔔 You have new attendance alerts!', 'info');
+        }
+
+        // Test function for debugging
+        window.testLogin = function(role = 'admin') {
+            console.log('Testing login for role:', role);
+            const credentials = {
+                admin: { username: 'admin', password: 'admin123' },
+                staff: { id: 'STAFF001', password: 'staff123', subject: 'mathematics' },
+                student: { id: 'STU001', password: 'student123' }
+            };
+            
+            login(role, credentials[role]);
+        };
+
+        // Global click handler for debugging
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('login-btn')) {
+                console.log('Login button clicked:', e.target);
+                console.log('Parent form:', e.target.closest('form'));
+            }
+        });
+
+        // Form Event Listeners (moved to initialization)
+        // This section is now handled in setupFormListeners() function
+
+        // Initialize application
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('DOM loaded, initializing system...');
+            
+            // Set up form event listeners
+            setupFormListeners();
+            
+            // Initialize with admin role selected
+            selectRole('admin');
+            updateBackendStatus(true);
+            
+            // Simulate backend connectivity check
+            setInterval(() => {
+                const isOnline = Math.random() > 0.05; // 95% uptime simulation
+                updateBackendStatus(isOnline);
+            }, 10000);
+            
+            console.log('🎓 Automated Attendance Monitoring System initialized');
+            console.log('Backend API simulation active');
+            console.log('Face recognition engine ready');
+        });
+
+        // Setup form event listeners
+        function setupFormListeners() {
+            console.log('Setting up form listeners...');
+            
+            // Admin form
+            const adminForm = document.getElementById('adminForm');
+            const adminBtn = adminForm?.querySelector('.login-btn');
+            if (adminForm && adminBtn) {
+                // Form submission
+                adminForm.addEventListener('submit', async (e) => {
+                    console.log('Admin form submitted');
+                    e.preventDefault();
+                    await handleAdminLogin(e);
+                });
+                
+                // Button click fallback
+                adminBtn.addEventListener('click', async (e) => {
+                    console.log('Admin button clicked');
+                    if (e.target.type !== 'submit') {
+                        e.preventDefault();
+                        await handleAdminLogin(e);
+                    }
+                });
+            }
+
+            // Staff form
+            const staffForm = document.getElementById('staffForm');
+            const staffBtn = staffForm?.querySelector('.login-btn');
+            if (staffForm && staffBtn) {
+                staffForm.addEventListener('submit', async (e) => {
+                    console.log('Staff form submitted');
+                    e.preventDefault();
+                    await handleStaffLogin(e);
+                });
+                
+                staffBtn.addEventListener('click', async (e) => {
+                    console.log('Staff button clicked');
+                    if (e.target.type !== 'submit') {
+                        e.preventDefault();
+                        await handleStaffLogin(e);
+                    }
+                });
+            }
+
+            // Student form
+            const studentForm = document.getElementById('studentForm');
+            const studentBtn = studentForm?.querySelector('.login-btn');
+            if (studentForm && studentBtn) {
+                studentForm.addEventListener('submit', async (e) => {
+                    console.log('Student form submitted');
+                    e.preventDefault();
+                    await handleStudentLogin(e);
+                });
+                
+                studentBtn.addEventListener('click', async (e) => {
+                    console.log('Student button clicked');
+                    if (e.target.type !== 'submit') {
+                        e.preventDefault();
+                        await handleStudentLogin(e);
+                    }
+                });
+            }
+        }
+
+        // Login handlers
+        async function handleAdminLogin(e) {
+            const form = e.target.closest('form') || document.getElementById('adminForm');
+            const username = form.querySelector('input[type="text"]').value;
+            const password = form.querySelector('input[type="password"]').value;
+            
+            console.log('Admin login attempt:', { username, password });
+            await login('admin', { username, password });
+        }
+
+        async function handleStaffLogin(e) {
+            const form = e.target.closest('form') || document.getElementById('staffForm');
+            const id = form.querySelector('input[type="text"]').value;
+            const password = form.querySelector('input[type="password"]').value;
+            const subject = form.querySelector('select').value;
+            
+            console.log('Staff login attempt:', { id, password, subject });
+            await login('staff', { id, password, subject });
+        }
+
+        async function handleStudentLogin(e) {
+            const form = e.target.closest('form') || document.getElementById('studentForm');
+            const id = form.querySelector('input[type="text"]').value;
+            const password = form.querySelector('input[type="password"]').value;
+            
+            console.log('Student login attempt:', { id, password });
+            await login('student', { id, password });
+        }
+    </script>
+</body>
+</html>
